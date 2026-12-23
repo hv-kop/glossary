@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>واژه‌نامۀ تطبیقی مستند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 28px 16px 60px; }
+
+    /* هدر اصلی */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 60%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .hero-title h1 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 700; }
+    .hero-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #e0e7ff;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    @media (max-width: 650px) { .hero-actions { align-items: flex-start; width: 100%; } }
+
+    .btn-main {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-main:hover { background: #f8fafc; transform: translateY(-1px); }
+    .btn-main:disabled { opacity: 0.7; cursor: wait; transform: none; }
+
+    .btn-fallback-toggle {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 0.2s;
+    }
+    .btn-fallback-toggle:hover { color: #ffffff; }
+
+    /* پنل روش‌های جایگزین (عدم دریافت واژه‌نامه‌ها) */
+    .fallback-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .fallback-panel.open { display: block; }
+    .fallback-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .fallback-header h2 { margin: 0; font-size: 1rem; color: var(--text); }
+    .close-panel {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .fallback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-sec {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-sec:hover { background: #dbeafe; }
+    .btn-sec.teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: #99f6e4;
+    }
+    .btn-sec.teal:hover { background: #ccfbf1; }
+    input[type="file"] { display: none; }
+
+    /* راهنمای اکسل دستی */
+    .excel-guide {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+    .excel-guide strong { color: var(--text); }
+    .excel-guide ul { margin: 6px 0 10px; padding-right: 18px; }
+    .excel-guide li { margin-bottom: 4px; }
+    .sample-table {
+      width: 100%;
+      max-width: 520px;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    .sample-table th, .sample-table td {
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      text-align: right;
+    }
+    .sample-table th { background: #eff6ff; color: var(--primary); }
+
+    /* بخش جست‌وجو و فیلتر */
+    .search-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr 240px auto;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .search-bar { grid-template-columns: 1fr; } }
+
+    .input-wrap { position: relative; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+    }
+    .clear-btn {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      color: #475569;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-btn.visible { display: flex; }
+
+    .btn-export {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn-export:hover { background: #115e59; }
+    .btn-export:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* نوار وضعیت نتایج */
+    .results-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    /* کارت‌های نتیجه */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .result-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+    .terms { flex: 1; min-width: 260px; }
+    .term-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .term-fa { font-size: 1.12rem; font-weight: 700; color: var(--text); }
+    .term-en {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--primary);
+      direction: ltr;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--primary-soft);
+      padding: 1px 9px;
+      border-radius: 6px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .badge {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .doc-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .doc-btn:hover { background: #dbeafe; }
+
+    .no-doc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 6px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+    }
+
+    .load-more-wrap { text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- هدر اصلی -->
+    <header class="hero">
+      <div class="hero-title">
+        <h1>واژه‌نامۀ تطبیقی مستند</h1>
+        <div class="hero-stats" id="stats">در حال آماده‌سازی...</div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-main" id="githubLoadBtn">📚 دریافت واژه‌نامه‌ها</button>
+        <button class="btn-fallback-toggle" id="toggleFallbackBtn">عدم دریافت واژه‌نامه‌ها؟ (روش‌های جایگزین)</button>
+      </div>
+    </header>
+
+    <!-- پنل روش‌های جایگزین -->
+    <section class="fallback-panel" id="fallbackPanel">
+      <div class="fallback-header">
+        <h2>روش‌های جایگزین بارگذاری و افزودن دستی</h2>
+        <button class="close-panel" id="closeFallbackBtn" title="بستن">×</button>
+      </div>
+
+      <div class="fallback-actions">
+        <button class="btn-sec teal" id="driveLoadBtn">☁️ دریافت از گوگل درایو (Apps Script)</button>
+
+        <label class="btn-sec" for="jsonInput">📂 بارگذاری فایل data.json از سیستم</label>
+        <input type="file" id="jsonInput" accept=".json" />
+
+        <label class="btn-sec" for="excelInput">➕ افزودن فایل اکسل دستی</label>
+        <input type="file" id="excelInput" accept=".xlsx,.xls" multiple />
+      </div>
+
+      <div class="excel-guide">
+        <strong>راهنمای ساختار فایل اکسل دستی:</strong>
+        <ul>
+          <li>ردیف اول فایل باید شامل <strong>عنوان ستون‌ها</strong> باشد.</li>
+          <li>برای ستون شمارۀ صفحه از یکی از عناوین <code>صفحه</code>، <code>شماره</code> یا <code>page</code> استفاده کنید.</li>
+          <li>ستون‌های واژۀ فارسی و معادل بیگانه (انگلیسی، آلمانی، لاتین و...) به‌صورت خودکار تشخیص داده می‌شوند؛ می‌توانید بیش از یک ستون بیگانه هم داشته باشید.</li>
+          <li>نام فایل اکسل به‌عنوان نام کتاب در نتایج نمایش داده می‌شود.</li>
+        </ul>
+        <table class="sample-table">
+          <thead>
+            <tr><th>صفحه</th><th>واژۀ فارسی</th><th>معادل انگلیسی</th><th>معادل آلمانی (اختیاری)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>167</td><td>اخلاق</td><td>Ethics</td><td>Ethik</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- نوار جست‌وجو و خروجی -->
+    <div class="search-bar">
+      <div class="input-wrap">
+        <input type="text" id="searchInput" placeholder="جست‌وجوی واژۀ فارسی یا بیگانه (نمونه: ethics یا اخلاق)..." disabled />
+        <button class="clear-btn" id="clearSearchBtn" title="پاک‌کردن">×</button>
+      </div>
+      <select id="bookFilter" disabled>
+        <option value="all">همۀ کتاب‌ها</option>
+      </select>
+      <button class="btn-export" id="exportBtn" disabled>📥 خروجی اکسل</button>
+    </div>
+
+    <div class="results-toolbar" id="resultsInfo"></div>
+    <div id="resultsContainer">
+      <div class="empty-state">برای شروع، روی دکمۀ <strong>دریافت واژه‌نامه‌ها</strong> کلیک کنید.</div>
+    </div>
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button class="btn-sec" id="loadMoreBtn">نمایش نتایج بیشتر</button>
+    </div>
+  </div>
+
+  <script>
+    // در صورت نیاز به لینک مستقیم گوگل درایو (Apps Script)، آن را اینجا بگذارید
+    const DRIVE_JSON_URL = "";
+    // آدرس فایل data.json در گیت‌هاب (وقتی کنار index.html است همین ./data.json کافی است)
+    const GITHUB_JSON_URL = "./data.json";
+
+    let db = { books: [], entries: [] };
+    let currentMatches = [];
+    let visibleLimit = 80;
+
+    const githubLoadBtn = document.getElementById('githubLoadBtn');
+    const toggleFallbackBtn = document.getElementById('toggleFallbackBtn');
+    const closeFallbackBtn = document.getElementById('closeFallbackBtn');
+    const fallbackPanel = document.getElementById('fallbackPanel');
+    const driveLoadBtn = document.getElementById('driveLoadBtn');
+    const jsonInput = document.getElementById('jsonInput');
+    const excelInput = document.getElementById('excelInput');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const bookFilter = document.getElementById('bookFilter');
+    const exportBtn = document.getElementById('exportBtn');
+    const statsEl = document.getElementById('stats');
+    const resultsInfo = document.getElementById('resultsInfo');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeText(str) {
+      if (!str) return '';
+      return str.toString().toLowerCase()
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/ۀ/g, 'ه')
+        .replace(/\u200c/g, ' ')
+        .trim();
+    }
+
+    function updateUIState(sourceLabel = '') {
+      const bookCount = db.books.length.toLocaleString('fa-IR');
+      const entryCount = db.entries.length.toLocaleString('fa-IR');
+      statsEl.textContent = `${bookCount} کتاب | ${entryCount} مدخل واژگانی${sourceLabel ? ' (' + sourceLabel + ')' : ''}`;
+
+      searchInput.disabled = db.entries.length === 0;
+      bookFilter.disabled = db.books.length === 0;
+
+      bookFilter.innerHTML = '<option value="all">همۀ کتاب‌ها</option>';
+      db.books.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.translator ? `${b.title} (${b.translator})` : b.title;
+        bookFilter.appendChild(opt);
+      });
+
+      visibleLimit = 80;
+      renderResults();
+    }
+
+    // ۱. دریافت اصلی از گیت‌هاب
+    async function loadFromGitHub(silent = false) {
+      const originalText = githubLoadBtn.textContent;
+      githubLoadBtn.disabled = true;
+      githubLoadBtn.textContent = '⏳ در حال دریافت...';
+
+      try {
+        const res = await fetch(GITHUB_JSON_URL, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('فایل data.json یافت نشد');
+        const data = await res.json();
+        if (!data.books || !data.entries) throw new Error('ساختار فایل نامعتبر است');
+        db = data;
+        updateUIState('گیت‌هاب');
+      } catch (err) {
+        statsEl.textContent = 'واژه‌نامه‌ها دریافت نشدند.';
+        if (!silent) {
+          fallbackPanel.classList.add('open');
+          alert('دریافت مستقیم از گیت‌هاب انجام نشد. می‌توانید از پنل «روش‌های جایگزین» که باز شد استفاده کنید.');
+        }
+      } finally {
+        githubLoadBtn.disabled = false;
+        githubLoadBtn.textContent = originalText;
+      }
+    }
+
+    githubLoadBtn.addEventListener('click', () => loadFromGitHub(false));
+
+    // باز و بسته‌کردن پنل روش‌های جایگزین
+    toggleFallbackBtn.addEventListener('click', () => fallbackPanel.classList.toggle('open'));
+    closeFallbackBtn.addEventListener('click', () => fallbackPanel.classList.remove('open'));
+
+    // ۲. دریافت جایگزین از گوگل درایو
+    driveLoadBtn.addEventListener('click', async () => {
+      let url = DRIVE_JSON_URL || localStorage.getItem('glossary_drive_url') || '';
+      if (!url) {
+        url = prompt('لینک Web App ساخته‌شده در Google Apps Script را وارد کنید:');
+        if (!url) return;
+        url = url.trim();
+        localStorage.setItem('glossary_drive_url', url);
+      }
+      const orig = driveLoadBtn.textContent;
+      driveLoadBtn.disabled = true;
+      driveLoadBtn.textContent = '⏳ در حال دریافت...';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!data.books || !data.entries) throw new Error();
+        db = data;
+        updateUIState('گوگل درایو');
+        fallbackPanel.classList.remove('open');
+      } catch {
+        alert('خطا در دریافت از گوگل درایو. لینک و دسترسی Anyone را بررسی کنید.');
+        localStorage.removeItem('glossary_drive_url');
+      } finally {
+        driveLoadBtn.disabled = false;
+        driveLoadBtn.textContent = orig;
+      }
+    });
+
+    // ۳. بارگذاری فایل data.json از سیستم
+    jsonInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          db = JSON.parse(ev.target.result);
+          updateUIState('فایل محلی');
+          fallbackPanel.classList.remove('open');
+        } catch {
+          alert('فایل JSON معتبر نیست.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    // ۴. افزودن فایل‌های اکسل دستی
+    excelInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data);
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+        const bookId = db.books.length;
+        const cleanName = file.name.replace(/\.(xlsx|xls)$/i, '');
+        db.books.push({ id: bookId, title: cleanName, author: '', translator: 'اکسل دستی', pages: {} });
+
+        rows.forEach(row => {
+          let p = '', fa = [], en = [];
+          Object.entries(row).forEach(([k, v]) => {
+            const val = String(v).trim();
+            if (!val) return;
+            if (/صفحه|شماره|page/i.test(k)) {
+              p = val;
+            } else if (/[\u0600-\u06FF]/.test(val)) {
+              fa.push(val);
+            } else if (!/^\d+$/.test(val)) {
+              en.push(val);
+            }
+          });
+          if (fa.length || en.length) {
+            db.entries.push({ b: bookId, p, fa: fa.join(' / '), en: en.join(' / ') });
+          }
+        });
+      }
+      updateUIState('همراه با اکسل دستی');
+      fallbackPanel.classList.remove('open');
+    });
+
+    // ۵. جست‌وجو و رندر نتایج
+    function renderResults() {
+      const q = normalizeText(searchInput.value);
+      const selectedBook = bookFilter.value;
+      clearSearchBtn.classList.toggle('visible', searchInput.value.length > 0);
+
+      if (!q && selectedBook === 'all') {
+        currentMatches = [];
+        exportBtn.disabled = true;
+        loadMoreWrap.style.display = 'none';
+        resultsInfo.textContent = '';
+        resultsContainer.innerHTML = '<div class="empty-state">واژه‌ای را برای جست‌وجو وارد کنید یا یک کتاب را از فهرست انتخاب نمایید.</div>';
+        return;
+      }
+
+      currentMatches = db.entries.filter(item => {
+        if (selectedBook !== 'all' && String(item.b) !== selectedBook) return false;
+        if (!q) return true;
+        return normalizeText(item.fa).includes(q) || normalizeText(item.en).includes(q);
+      });
+
+      exportBtn.disabled = currentMatches.length === 0;
+
+      if (currentMatches.length === 0) {
+        loadMoreWrap.style.display = 'none';
+        resultsInfo.textContent = '۰ نتیجه';
+        resultsContainer.innerHTML = '<div class="empty-state">موردی یافت نشد.</div>';
+        return;
+      }
+
+      const showing = Math.min(visibleLimit, currentMatches.length);
+      resultsInfo.textContent = `نمایش ${showing.toLocaleString('fa-IR')} از ${currentMatches.length.toLocaleString('fa-IR')} نتیجه`;
+
+      const fragment = document.createDocumentFragment();
+      currentMatches.slice(0, visibleLimit).forEach(item => {
+        const book = db.books[item.b] || {};
+        const fileId = book.pages && item.p ? book.pages[item.p] : null;
+
+        const card = document.createElement('div');
+        card.className = 'result-card';
+
+        const docHtml = fileId
+          ? `<a class="doc-btn" href="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view" target="_blank" rel="noopener">📄 مشاهدۀ مستند (ص ${escapeHtml(item.p)})</a>`
+          : `<span class="no-doc">صفحه: ${escapeHtml(item.p) || 'نامشخص'}</span>`;
+
+        card.innerHTML = `
+          <div class="terms">
+            <div class="term-row">
+              <span class="term-fa">${escapeHtml(item.fa) || '—'}</span>
+              <span class="term-en">${escapeHtml(item.en) || '—'}</span>
+            </div>
+            <div class="meta">
+              <span class="badge">📚 ${escapeHtml(book.title) || 'نامشخص'}</span>
+              ${book.author ? `<span class="badge">✍️ ${escapeHtml(book.author)}</span>` : ''}
+              ${book.translator ? `<span class="badge">🔄 ترجمۀ ${escapeHtml(book.translator)}</span>` : ''}
+            </div>
+          </div>
+          <div>${docHtml}</div>
+        `;
+        fragment.appendChild(card);
+      });
+
+      resultsContainer.innerHTML = '';
+      resultsContainer.appendChild(fragment);
+      loadMoreWrap.style.display = currentMatches.length > visibleLimit ? 'block' : 'none';
+    }
+
+    // ۶. خروجی اکسل (CSV با UTF-8 BOM برای پشتیبانی کامل از فارسی در Excel)
+    exportBtn.addEventListener('click', () => {
+      if (currentMatches.length === 0) return;
+
+      const headers = ['واژۀ فارسی', 'معادل بیگانه', 'نام کتاب', 'نویسنده', 'مترجم', 'صفحه', 'لینک مستند'];
+      const csvRows = [headers.join(',')];
+
+      const escCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+
+      currentMatches.forEach(item => {
+        const book = db.books[item.b] || {};
+        const fileId = book.pages && item.p ? book.pages[item.p] : null;
+        const docUrl = fileId ? `https://drive.google.com/file/d/${fileId}/view` : '';
+        csvRows.push([
+          escCsv(item.fa),
+          escCsv(item.en),
+          escCsv(book.title),
+          escCsv(book.author),
+          escCsv(book.translator),
+          escCsv(item.p),
+          escCsv(docUrl)
+        ].join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `glossary-results-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    searchInput.addEventListener('input', () => { visibleLimit = 80; renderResults(); });
+    bookFilter.addEventListener('change', () => { visibleLimit = 80; renderResults(); });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+      renderResults();
+    });
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += 80;
+      renderResults();
+    });
+
+    // تلاش خودکار برای دریافت از گیت‌هاب هنگام بازشدن صفحه
+    window.addEventListener('DOMContentLoaded', () => loadFromGitHub(true));
+  </script>
+</body>
+</html>
