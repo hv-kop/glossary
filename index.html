@@ -342,6 +342,23 @@
     }
 
     .load-more-wrap { text-align: center; margin-top: 16px; }
+    .btn-update { background: rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35); padding:8px 16px; border-radius:10px; font-size:.85rem; cursor:pointer; }
+    .btn-update:hover { background: rgba(255,255,255,.28); }
+    .btn-update:disabled { opacity:.7; cursor:wait; }
+    .toast { display:none; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:.9rem; white-space:pre-line; }
+    .toast.show { display:block; }
+    .toast.warn { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
+    .app-banner { display:none; background:#1e3a8a; color:#fff; padding:10px 16px; border-radius:12px; margin-bottom:16px; font-size:.9rem; align-items:center; justify-content:space-between; gap:10px; }
+    .app-banner.show { display:flex; }
+    .app-banner button { background:#fff; color:#1e3a8a; border:none; border-radius:8px; padding:6px 14px; cursor:pointer; font-weight:600; }
+    .doc-btn { cursor:pointer; font-family:inherit; }
+    .modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,.75); z-index:50; align-items:center; justify-content:center; padding:12px; }
+    .modal.open { display:flex; }
+    .modal-box { background:#fff; border-radius:14px; width:min(960px,100%); height:min(90vh,900px); display:flex; flex-direction:column; overflow:hidden; }
+    .modal-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:.9rem; }
+    .modal-bar a { color:var(--primary); font-size:.85rem; }
+    .modal-bar button { border:none; background:#e2e8f0; border-radius:8px; padding:4px 12px; cursor:pointer; font-size:1rem; }
+    .modal-box iframe { flex:1; border:0; width:100%; }
   </style>
 </head>
 <body>
@@ -354,9 +371,13 @@
       </div>
       <div class="hero-actions">
         <button class="btn-main" id="githubLoadBtn">📚 دریافت واژه‌نامه‌ها</button>
+        <button class="btn-update" id="updateBtn">🔄 بررسی به‌روزرسانی</button>
         <button class="btn-fallback-toggle" id="toggleFallbackBtn">عدم دریافت واژه‌نامه‌ها؟ (روش‌های جایگزین)</button>
       </div>
     </header>
+
+    <div class="app-banner" id="appBanner"><span>نسخۀ جدیدی از برنامه منتشر شده است.</span><button id="appReloadBtn">به‌روزرسانی برنامه</button></div>
+    <div class="toast" id="toast"></div>
 
     <!-- پنل روش‌های جایگزین -->
     <section class="fallback-panel" id="fallbackPanel">
@@ -415,11 +436,22 @@
     </div>
   </div>
 
+  <div class="modal" id="viewer">
+    <div class="modal-box">
+      <div class="modal-bar"><strong id="viewerTitle">صفحۀ کتاب</strong><a id="viewerLink" target="_blank" rel="noopener">باز کردن در گوگل درایو ↗</a><button id="viewerClose">×</button></div>
+      <iframe id="viewerFrame" allow="autoplay"></iframe>
+    </div>
+  </div>
+
   <script>
+    // شمارۀ نسخۀ برنامه؛ هنگام انتشار نسخۀ جدید index.html این عدد را زیاد کنید (برای هشدار به‌روزرسانی)
+    const APP_VERSION = 2;
     // در صورت نیاز به لینک مستقیم گوگل درایو (Apps Script)، آن را اینجا بگذارید
     const DRIVE_JSON_URL = "";
     // آدرس فایل data.json در گیت‌هاب (وقتی کنار index.html است همین ./data.json کافی است)
     const GITHUB_JSON_URL = "./data.json";
+    // منبع دوم (در صورت خطای صفحۀ اصلی)
+    const RAW_JSON_URL = "https://raw.githubusercontent.com/hv-kop/glossary/main/data.json";
 
     let db = { books: [], entries: [] };
     let currentMatches = [];
@@ -488,11 +520,9 @@
       githubLoadBtn.textContent = '⏳ در حال دریافت...';
 
       try {
-        const res = await fetch(GITHUB_JSON_URL, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('فایل data.json یافت نشد');
-        const data = await res.json();
-        if (!data.books || !data.entries) throw new Error('ساختار فایل نامعتبر است');
+        const data = await fetchDb();
         db = data;
+        rememberVersion(data);
         updateUIState('گیت‌هاب');
       } catch (err) {
         statsEl.textContent = 'واژه‌نامه‌ها دریافت نشدند.';
@@ -505,6 +535,104 @@
         githubLoadBtn.textContent = originalText;
       }
     }
+
+    // دریافت data.json از چند منبع پشت‌سرهم (بدون کش)
+    async function fetchDb() {
+      const urls = [GITHUB_JSON_URL, RAW_JSON_URL];
+      let lastErr;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!Array.isArray(data.books) || !Array.isArray(data.entries)) throw new Error('ساختار فایل نامعتبر است');
+          return data;
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr;
+    }
+
+    function rememberVersion(data) {
+      try { localStorage.setItem('glossary_known', JSON.stringify({ version: data.version || '', books: data.books.map(b => b.title + '|' + b.author + '|' + b.translator), entries: data.entries.length })); } catch {}
+    }
+
+    function showToast(msg, warn) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.toggle('warn', !!warn);
+      t.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 15000);
+    }
+
+    // بررسی به‌روزرسانی واژه‌نامه‌ها و نسخۀ برنامه
+    const updateBtn = document.getElementById('updateBtn');
+    updateBtn.addEventListener('click', async () => {
+      const orig = updateBtn.textContent;
+      updateBtn.disabled = true;
+      updateBtn.textContent = '⏳ در حال بررسی...';
+      try {
+        const known = JSON.parse(localStorage.getItem('glossary_known') || 'null');
+        const fresh = await fetchDb();
+        const keys = fresh.books.map(b => b.title + '|' + b.author + '|' + b.translator);
+        const oldKeys = known ? known.books : db.books.map(b => b.title + '|' + b.author + '|' + b.translator);
+        const added = fresh.books.filter((b, i) => !oldKeys.includes(keys[i]));
+        const diffEntries = fresh.entries.length - (known ? known.entries : db.entries.length);
+        const changed = (known && known.version !== (fresh.version || '')) || fresh.entries.length !== db.entries.length || fresh.books.length !== db.books.length;
+        if (added.length) {
+          const names = added.map(b => '• ' + b.title + (b.author ? ' — ' + b.author : '') + (b.translator ? ' (ترجمۀ ' + b.translator + ')' : '')).join('\n');
+          const cnt = added.length.toLocaleString('fa-IR');
+          showToast(`${cnt} واژه‌نامۀ جدید اضافه شد:\n${names}\n(${Math.max(diffEntries,0).toLocaleString('fa-IR')} مدخل جدید)`);
+        } else if (changed) {
+          showToast('واژه‌نامۀ جدیدی نبود، اما محتوای واژه‌نامه‌های موجود به‌روز شد.');
+        } else {
+          showToast('گشتم؛ واژه‌نامۀ جدیدی نبود. همه‌چیز به‌روز است. ✅');
+        }
+        db = fresh;
+        rememberVersion(fresh);
+        updateUIState('گیت‌هاب');
+        await checkAppVersion(true);
+      } catch (e) {
+        showToast('بررسی به‌روزرسانی انجام نشد. اتصال اینترنت را بررسی کنید.', true);
+      } finally {
+        updateBtn.disabled = false;
+        updateBtn.textContent = orig;
+      }
+    });
+
+    // بررسی نسخۀ جدید خود برنامه (index.html) در گیت‌هاب
+    async function checkAppVersion(manual) {
+      try {
+        const res = await fetch('./index.html?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const m = (await res.text()).match(/const APP_VERSION = (\d+)/);
+        if (m && Number(m[1]) > APP_VERSION) {
+          document.getElementById('appBanner').classList.add('show');
+        } else if (manual) {
+          showToast(document.getElementById('toast').textContent + '\nنسخۀ برنامه هم به‌روز است.');
+        }
+      } catch {}
+    }
+    document.getElementById('appReloadBtn').addEventListener('click', () => {
+      location.href = location.pathname + '?v=' + Date.now();
+    });
+
+    // نمایشگر صفحۀ کتاب (داخل برنامه)
+    const viewer = document.getElementById('viewer');
+    function openViewer(fileId, title) {
+      document.getElementById('viewerTitle').textContent = title;
+      document.getElementById('viewerLink').href = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view';
+      document.getElementById('viewerFrame').src = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/preview';
+      viewer.classList.add('open');
+    }
+    function closeViewer() { viewer.classList.remove('open'); document.getElementById('viewerFrame').src = 'about:blank'; }
+    document.getElementById('viewerClose').addEventListener('click', closeViewer);
+    viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+    resultsContainer.addEventListener('click', e => {
+      const b = e.target.closest('[data-file]');
+      if (b) openViewer(b.dataset.file, b.dataset.title);
+    });
 
     githubLoadBtn.addEventListener('click', () => loadFromGitHub(false));
 
@@ -635,7 +763,7 @@
         card.className = 'result-card';
 
         const docHtml = fileId
-          ? `<a class="doc-btn" href="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view" target="_blank" rel="noopener">📄 مشاهدۀ مستند (ص ${escapeHtml(item.p)})</a>`
+          ? `<button type="button" class="doc-btn" data-file="${escapeHtml(fileId)}" data-title="${escapeHtml((book.title || '') + ' — ص ' + item.p)}">📄 مشاهدۀ صفحه (ص ${escapeHtml(item.p)})</button>`
           : `<span class="no-doc">صفحه: ${escapeHtml(item.p) || 'نامشخص'}</span>`;
 
         card.innerHTML = `
@@ -708,7 +836,7 @@
     });
 
     // تلاش خودکار برای دریافت از گیت‌هاب هنگام بازشدن صفحه
-    window.addEventListener('DOMContentLoaded', () => loadFromGitHub(true));
+    window.addEventListener('DOMContentLoaded', () => { loadFromGitHub(true); checkAppVersion(false); });
   </script>
 </body>
 </html>
