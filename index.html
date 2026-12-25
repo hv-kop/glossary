@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>واژه‌نامۀ تطبیقی مستند</title>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -26,6 +28,9 @@
       --border: #e2e8f0;
       --highlight: #fef08a;
       --highlight-text: #0f172a;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
       --radius: 14px;
@@ -50,12 +55,21 @@
       --border: #334155;
       --highlight: #854d0e;
       --highlight-text: #fef9c3;
+      --danger-bg: rgba(153, 27, 27, 0.25);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --danger-text: #fecaca;
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
       --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.75; transition: background 0.2s, color 0.2s; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      transition: background 0.2s, color 0.2s;
+    }
 
     .container { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
 
@@ -241,11 +255,11 @@
     }
     .clear-btn.visible { display: flex; }
 
-    .export-group {
-      display: flex;
-      gap: 8px;
+    .export-group { display: flex; gap: 8px; }
+    @media (max-width: 860px) {
+      .export-group { width: 100%; }
+      .export-group button { flex: 1; }
     }
-    @media (max-width: 860px) { .export-group { width: 100%; } .export-group button { flex: 1; } }
 
     .btn-export {
       background: var(--teal);
@@ -291,7 +305,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .result-card:hover {
       border-color: var(--primary-border);
@@ -368,11 +382,32 @@
 
     .empty-state {
       text-align: center;
-      padding: 48px 20px;
+      padding: 36px 20px;
       color: var(--muted);
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
+    }
+
+    .diag-box {
+      margin: 16px auto 0;
+      max-width: 680px;
+      text-align: right;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      line-height: 1.65;
+    }
+    .diag-box ul { margin: 6px 0 0; padding-right: 18px; }
+    .diag-box code {
+      direction: ltr;
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      word-break: break-all;
     }
 
     .load-more-wrap { text-align: center; margin-top: 16px; }
@@ -395,13 +430,47 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    .modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,.75); z-index:50; align-items:center; justify-content:center; padding:12px; }
-    .modal.open { display:flex; }
-    .modal-box { background: var(--surface); border-radius:14px; width:min(960px,100%); height:min(90vh,900px); display:flex; flex-direction:column; overflow:hidden; }
-    .modal-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:.9rem; color: var(--text); }
-    .modal-bar a { color:var(--primary); font-size:.85rem; text-decoration: none; }
-    .modal-bar button { border:none; background: var(--border); color: var(--text); border-radius:8px; padding:4px 12px; cursor:pointer; font-size:1rem; }
-    .modal-box iframe { flex:1; border:0; width:100%; background: #fff; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 14px;
+      width: min(960px, 100%);
+      height: min(90vh, 900px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .modal-bar a { color: var(--primary); font-size: 0.85rem; text-decoration: none; }
+    .modal-bar button {
+      border: none;
+      background: var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .modal-box iframe { flex: 1; border: 0; width: 100%; background: #fff; }
   </style>
 </head>
 <body>
@@ -413,8 +482,8 @@
         <div class="hero-stats" id="stats">در حال بارگذاری واژه‌نامه‌ها...</div>
       </div>
       <div class="hero-actions">
-        <button class="btn-ghost" id="themeToggleBtn" title="تغییر حالت شب و روز">🌙 حالت شب</button>
-        <button class="btn-ghost" id="toggleFallbackBtn">📂 افزودن دستی / جایگزین</button>
+        <button type="button" class="btn-ghost" id="themeToggleBtn" title="تغییر حالت شب و روز">🌙 حالت شب</button>
+        <button type="button" class="btn-ghost" id="toggleFallbackBtn">📂 افزودن دستی / جایگزین</button>
       </div>
     </header>
 
@@ -422,11 +491,11 @@
     <section class="fallback-panel" id="fallbackPanel">
       <div class="fallback-header">
         <h2>بارگذاری دستی و روش‌های جایگزین</h2>
-        <button class="close-panel" id="closeFallbackBtn" title="بستن">×</button>
+        <button type="button" class="close-panel" id="closeFallbackBtn" title="بستن">×</button>
       </div>
 
       <div class="fallback-actions">
-        <button class="btn-sec teal" id="driveLoadBtn">☁️ دریافت از گوگل درایو (Apps Script)</button>
+        <button type="button" class="btn-sec teal" id="driveLoadBtn">☁️ دریافت از گوگل درایو (Apps Script)</button>
 
         <label class="btn-sec" for="jsonInput">📂 بارگذاری فایل data.json از سیستم</label>
         <input type="file" id="jsonInput" accept=".json" />
@@ -458,14 +527,14 @@
     <div class="search-bar">
       <div class="input-wrap">
         <input type="text" id="searchInput" placeholder="جست‌وجوی واژۀ فارسی یا بیگانه (نمونه: ethics یا اخلاق)..." disabled />
-        <button class="clear-btn" id="clearSearchBtn" title="پاک‌کردن">×</button>
+        <button type="button" class="clear-btn" id="clearSearchBtn" title="پاک‌کردن">×</button>
       </div>
       <select id="bookFilter" disabled>
         <option value="all">همۀ کتاب‌ها</option>
       </select>
       <div class="export-group">
-        <button class="btn-export" id="exportCsvBtn" disabled>📥 اکسل</button>
-        <button class="btn-export pdf" id="exportPdfBtn" disabled>📄 پی‌دی‌اف</button>
+        <button type="button" class="btn-export" id="exportCsvBtn" disabled>📥 اکسل</button>
+        <button type="button" class="btn-export pdf" id="exportPdfBtn" disabled>📄 پی‌دی‌اف</button>
       </div>
     </div>
 
@@ -474,7 +543,7 @@
       <div class="empty-state">در حال دریافت واژه‌نامه‌ها...</div>
     </div>
     <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
-      <button class="btn-sec" id="loadMoreBtn">نمایش نتایج بیشتر</button>
+      <button type="button" class="btn-sec" id="loadMoreBtn">نمایش نتایج بیشتر</button>
     </div>
   </div>
 
@@ -485,462 +554,540 @@
       <div class="modal-bar">
         <strong id="viewerTitle">صفحۀ کتاب</strong>
         <a id="viewerLink" target="_blank" rel="noopener">باز کردن در گوگل درایو ↗</a>
-        <button id="viewerClose">×</button>
+        <button type="button" id="viewerClose">×</button>
       </div>
       <iframe id="viewerFrame" allow="autoplay"></iframe>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = 4;
-    const DRIVE_JSON_URL = "";
-    const GITHUB_JSON_URL = "./data.json";
-    const RAW_JSON_URL = "https://raw.githubusercontent.com/hv-kop/glossary/main/data.json";
+    (function () {
+      const APP_VERSION = 5;
+      const DRIVE_JSON_URL = "";
+      const DATA_SOURCES = [
+        { label: "فایل محلی سایت (مسیر نسبی)", url: "./data.json" },
+        { label: "آدرس مستقیم GitHub Pages", url: "https://hv-kop.github.io/glossary/data.json" },
+        { label: "شبکۀ jsDelivr CDN", url: "https://cdn.jsdelivr.net/gh/hv-kop/glossary@main/data.json" },
+        { label: "آدرس Raw گیت‌هاب", url: "https://raw.githubusercontent.com/hv-kop/glossary/main/data.json" }
+      ];
 
-    let db = { books: [], entries: [] };
-    let currentMatches = [];
-    let visibleLimit = 80;
+      let db = { books: [], entries: [] };
+      let currentMatches = [];
+      let visibleLimit = 80;
 
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const toggleFallbackBtn = document.getElementById('toggleFallbackBtn');
-    const closeFallbackBtn = document.getElementById('closeFallbackBtn');
-    const fallbackPanel = document.getElementById('fallbackPanel');
-    const driveLoadBtn = document.getElementById('driveLoadBtn');
-    const jsonInput = document.getElementById('jsonInput');
-    const excelInput = document.getElementById('excelInput');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const bookFilter = document.getElementById('bookFilter');
-    const exportCsvBtn = document.getElementById('exportCsvBtn');
-    const exportPdfBtn = document.getElementById('exportPdfBtn');
-    const statsEl = document.getElementById('stats');
-    const resultsInfo = document.getElementById('resultsInfo');
-    const resultsContainer = document.getElementById('resultsContainer');
-    const loadMoreWrap = document.getElementById('loadMoreWrap');
-    const loadMoreBtn = document.getElementById('loadMoreBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const toggleFallbackBtn = document.getElementById('toggleFallbackBtn');
+      const closeFallbackBtn = document.getElementById('closeFallbackBtn');
+      const fallbackPanel = document.getElementById('fallbackPanel');
+      const driveLoadBtn = document.getElementById('driveLoadBtn');
+      const jsonInput = document.getElementById('jsonInput');
+      const excelInput = document.getElementById('excelInput');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const bookFilter = document.getElementById('bookFilter');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+      const statsEl = document.getElementById('stats');
+      const resultsInfo = document.getElementById('resultsInfo');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const loadMoreWrap = document.getElementById('loadMoreWrap');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      const viewer = document.getElementById('viewer');
+      const viewerTitle = document.getElementById('viewerTitle');
+      const viewerLink = document.getElementById('viewerLink');
+      const viewerFrame = document.getElementById('viewerFrame');
+      const viewerClose = document.getElementById('viewerClose');
 
-    // مدیریت حالت شب و روز
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggleBtn.textContent = theme === 'dark' ? '☀️ حالت روز' : '🌙 حالت شب';
-      try { localStorage.setItem('glossary_theme', theme); } catch {}
-    }
-    const savedTheme = localStorage.getItem('glossary_theme') || 'light';
-    applyTheme(savedTheme);
-    themeToggleBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-    });
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function normalizeText(str) {
-      if (!str) return '';
-      return str.toString().toLowerCase()
-        .replace(/ي/g, 'ی')
-        .replace(/ك/g, 'ک')
-        .replace(/ۀ/g, 'ه')
-        .replace(/\u200c/g, ' ')
-        .trim();
-    }
-
-    function highlightMatch(text, rawQuery) {
-      const safe = escapeHtml(text);
-      const q = rawQuery.trim();
-      if (!q) return safe;
-      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      try {
-        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
-      } catch {
-        return safe;
+      function safeStorageGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch {
+          return fallback;
+        }
       }
-    }
 
-    function updateUIState(sourceLabel = '') {
-      const bookCount = db.books.length.toLocaleString('fa-IR');
-      const entryCount = db.entries.length.toLocaleString('fa-IR');
-      statsEl.textContent = `${bookCount} کتاب | ${entryCount} مدخل واژگانی${sourceLabel ? ' (' + sourceLabel + ')' : ''}`;
+      function safeStorageSet(key, val) {
+        try { localStorage.setItem(key, val); } catch {}
+      }
 
-      searchInput.disabled = db.entries.length === 0;
-      bookFilter.disabled = db.books.length === 0;
+      function safeStorageRemove(key) {
+        try { localStorage.removeItem(key); } catch {}
+      }
 
-      bookFilter.innerHTML = '<option value="all">همۀ کتاب‌ها</option>';
-      db.books.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b.id;
-        const details = [b.translator, b.author].filter(Boolean).join(' — ');
-        opt.textContent = details ? `${b.title} (${details})` : b.title;
-        bookFilter.appendChild(opt);
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeToggleBtn.textContent = theme === 'dark' ? '☀️ حالت روز' : '🌙 حالت شب';
+        safeStorageSet('glossary_theme', theme);
+      }
+
+      applyTheme(safeStorageGet('glossary_theme', 'light'));
+      themeToggleBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
       });
 
-      visibleLimit = 80;
-      renderResults();
-    }
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+      }
 
-    async function fetchDb() {
-      const urls = [
-        GITHUB_JSON_URL + '?t=' + Date.now(),
-        GITHUB_JSON_URL,
-        RAW_JSON_URL + '?t=' + Date.now()
-      ];
-      let lastErr;
-      for (const u of urls) {
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeText(str) {
+        if (!str) return '';
+        return String(str).toLowerCase()
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/ۀ/g, 'ه')
+          .replace(/\u200c/g, ' ')
+          .trim();
+      }
+
+      function highlightMatch(text, rawQuery) {
+        const safe = escapeHtml(text);
+        const q = rawQuery.trim();
+        if (!q) return safe;
+        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         try {
-          const res = await fetch(u);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (!Array.isArray(data.books) || !Array.isArray(data.entries)) {
-            throw new Error('ساختار فایل نامعتبر است');
-          }
-          return data;
-        } catch (e) { lastErr = e; }
-      }
-      throw lastErr;
-    }
-
-    async function loadInitialData() {
-      statsEl.textContent = 'در حال بارگذاری واژه‌نامه‌ها...';
-      try {
-        db = await fetchDb();
-        fallbackPanel.classList.remove('open');
-        updateUIState();
-      } catch (err) {
-        statsEl.textContent = 'خطا در بارگذاری خودکار';
-        resultsContainer.innerHTML = `
-          <div class="empty-state">
-            بارگذاری خودکار انجام نشد.<br>
-            <button class="btn-sec" style="margin-top:12px;" onclick="loadInitialData()">🔄 تلاش مجدد</button>
-          </div>`;
-        fallbackPanel.classList.add('open');
-      }
-    }
-
-    // نمایشگر صفحۀ کتاب
-    const viewer = document.getElementById('viewer');
-    function openViewer(fileId, title) {
-      document.getElementById('viewerTitle').textContent = title;
-      document.getElementById('viewerLink').href = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view';
-      document.getElementById('viewerFrame').src = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/preview';
-      viewer.classList.add('open');
-    }
-    function closeViewer() { viewer.classList.remove('open'); document.getElementById('viewerFrame').src = 'about:blank'; }
-    document.getElementById('viewerClose').addEventListener('click', closeViewer);
-    viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
-
-    resultsContainer.addEventListener('click', e => {
-      const docBtn = e.target.closest('[data-file]');
-      if (docBtn) {
-        openViewer(docBtn.dataset.file, docBtn.dataset.title);
-        return;
-      }
-      const copyEl = e.target.closest('[data-copy]');
-      if (copyEl && copyEl.dataset.copy) {
-        navigator.clipboard.writeText(copyEl.dataset.copy).then(() => {
-          showToast(`کپی شد: ${copyEl.dataset.copy}`);
-        }).catch(() => {});
-      }
-    });
-
-    toggleFallbackBtn.addEventListener('click', () => fallbackPanel.classList.toggle('open'));
-    closeFallbackBtn.addEventListener('click', () => fallbackPanel.classList.remove('open'));
-
-    // دریافت جایگزین از گوگل درایو
-    driveLoadBtn.addEventListener('click', async () => {
-      let url = DRIVE_JSON_URL || localStorage.getItem('glossary_drive_url') || '';
-      if (!url) {
-        url = prompt('لینک Web App ساخته‌شده در Google Apps Script را وارد کنید:');
-        if (!url) return;
-        url = url.trim();
-        localStorage.setItem('glossary_drive_url', url);
-      }
-      const orig = driveLoadBtn.textContent;
-      driveLoadBtn.disabled = true;
-      driveLoadBtn.textContent = '⏳ در حال دریافت...';
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (!data.books || !data.entries) throw new Error();
-        db = data;
-        updateUIState('گوگل درایو');
-        fallbackPanel.classList.remove('open');
-      } catch {
-        alert('خطا در دریافت از گوگل درایو. لینک و دسترسی Anyone را بررسی کنید.');
-        localStorage.removeItem('glossary_drive_url');
-      } finally {
-        driveLoadBtn.disabled = false;
-        driveLoadBtn.textContent = orig;
-      }
-    });
-
-    // بارگذاری فایل data.json از سیستم
-    jsonInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          db = JSON.parse(ev.target.result);
-          updateUIState('فایل محلی');
-          fallbackPanel.classList.remove('open');
+          return safe.replace(new RegExp('(' + escapedQ + ')', 'gi'), '<mark>$1</mark>');
         } catch {
-          alert('فایل JSON معتبر نیست.');
+          return safe;
         }
-      };
-      reader.readAsText(file, 'utf-8');
-    });
+      }
 
-    // افزودن فایل‌های اکسل دستی
-    excelInput.addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files);
-      for (const file of files) {
-        const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data);
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+      function validateGlossaryData(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new Error('ساختار فایل data.json نامعتبر است (فایل دریافتی از نوع لیست/آرایه است و شامل بخش books و entries نیست).');
+        }
+        if (!Array.isArray(data.books) || !Array.isArray(data.entries)) {
+          throw new Error('ساختار فایل data.json ناقص است (کلیدهای books یا entries وجود ندارند).');
+        }
+        return data;
+      }
 
-        const bookId = db.books.length;
-        const cleanName = file.name.replace(/\.(xlsx|xls)$/i, '');
-        db.books.push({ id: bookId, title: cleanName, author: '', translator: 'اکسل دستی', pages: {} });
+      async function fetchWithTimeout(url, timeoutMs) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (!res.ok) throw new Error('خطای HTTP ' + res.status);
+          const rawText = await res.text();
+          const cleanText = rawText.replace(/^\uFEFF/, '').trim();
+          if (!cleanText) throw new Error('فایل دریافتی خالی است');
+          let parsed;
+          try {
+            parsed = JSON.parse(cleanText);
+          } catch {
+            const preview = cleanText.slice(0, 60).replace(/\s+/g, ' ');
+            throw new Error('پاسخ دریافتی JSON معتبر نیست (آغاز پاسخ: ' + preview + ')');
+          }
+          return validateGlossaryData(parsed);
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('زمان انتظار به پایان رسید (Timeout)');
+          }
+          throw err;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
 
-        rows.forEach(row => {
-          let p = '', fa = [], en = [];
-          Object.entries(row).forEach(([k, v]) => {
-            const val = String(v).trim();
-            if (!val) return;
-            if (/صفحه|شماره|page/i.test(k)) {
-              p = val;
-            } else if (/[\u0600-\u06FF]/.test(val)) {
-              fa.push(val);
-            } else if (!/^\d+$/.test(val)) {
-              en.push(val);
+      async function fetchDb() {
+        const errors = [];
+        const stamp = Date.now();
+        for (const src of DATA_SOURCES) {
+          const urlWithBust = src.url + (src.url.includes('?') ? '&' : '?') + 't=' + stamp;
+          try {
+            return await fetchWithTimeout(urlWithBust, 15000);
+          } catch (e) {
+            errors.push({ label: src.label, reason: e && e.message ? e.message : String(e) });
+          }
+        }
+        const err = new Error('دریافت فایل data.json از همۀ منابع ناموفق بود.');
+        err.details = errors;
+        throw err;
+      }
+
+      function updateUIState(sourceLabel) {
+        const bookCount = db.books.length.toLocaleString('fa-IR');
+        const entryCount = db.entries.length.toLocaleString('fa-IR');
+        statsEl.textContent = `${bookCount} کتاب | ${entryCount} مدخل واژگانی${sourceLabel ? ' (' + sourceLabel + ')' : ''}`;
+
+        searchInput.disabled = db.entries.length === 0;
+        bookFilter.disabled = db.books.length === 0;
+
+        bookFilter.innerHTML = '<option value="all">همۀ کتاب‌ها</option>';
+        db.books.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          const details = [b.translator, b.author].filter(Boolean).join(' — ');
+          opt.textContent = details ? `${b.title} (${details})` : (b.title || 'بدون عنوان');
+          bookFilter.appendChild(opt);
+        });
+
+        visibleLimit = 80;
+        renderResults();
+      }
+
+      async function loadInitialData() {
+        statsEl.textContent = 'در حال بارگذاری واژه‌نامه‌ها...';
+        resultsContainer.innerHTML = '<div class="empty-state">در حال دریافت واژه‌نامه‌ها...</div>';
+        try {
+          db = await fetchDb();
+          fallbackPanel.classList.remove('open');
+          updateUIState('');
+        } catch (err) {
+          statsEl.textContent = 'خطا در بارگذاری خودکار';
+          const listHtml = Array.isArray(err.details)
+            ? '<ul>' + err.details.map(d => `<li><strong>${escapeHtml(d.label)}:</strong> ${escapeHtml(d.reason)}</li>`).join('') + '</ul>'
+            : `<div>${escapeHtml(err && err.message ? err.message : 'خطای نامشخص')}</div>`;
+
+          resultsContainer.innerHTML = `
+            <div class="empty-state">
+              <div>بارگذاری خودکار انجام نشد.</div>
+              <button type="button" class="btn-sec" data-action="retry" style="margin-top:12px;">🔄 تلاش مجدد</button>
+              <div class="diag-box">
+                <strong>گزارش دقیق خطا (نسخۀ ${APP_VERSION}):</strong>
+                ${listHtml}
+              </div>
+            </div>`;
+          fallbackPanel.classList.add('open');
+        }
+      }
+
+      function openViewer(fileId, title) {
+        viewerTitle.textContent = title;
+        viewerLink.href = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view';
+        viewerFrame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/preview';
+        viewer.classList.add('open');
+      }
+
+      function closeViewer() {
+        viewer.classList.remove('open');
+        viewerFrame.src = 'about:blank';
+      }
+
+      viewerClose.addEventListener('click', closeViewer);
+      viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+
+      resultsContainer.addEventListener('click', e => {
+        const retryBtn = e.target.closest('[data-action="retry"]');
+        if (retryBtn) {
+          loadInitialData();
+          return;
+        }
+        const docBtn = e.target.closest('[data-file]');
+        if (docBtn) {
+          openViewer(docBtn.dataset.file, docBtn.dataset.title);
+          return;
+        }
+        const copyEl = e.target.closest('[data-copy]');
+        if (copyEl && copyEl.dataset.copy) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyEl.dataset.copy).then(() => {
+              showToast('کپی شد: ' + copyEl.dataset.copy);
+            }).catch(() => {});
+          }
+        }
+      });
+
+      toggleFallbackBtn.addEventListener('click', () => fallbackPanel.classList.toggle('open'));
+      closeFallbackBtn.addEventListener('click', () => fallbackPanel.classList.remove('open'));
+
+      driveLoadBtn.addEventListener('click', async () => {
+        let url = DRIVE_JSON_URL || safeStorageGet('glossary_drive_url', '');
+        if (!url) {
+          url = prompt('لینک Web App ساخته‌شده در Google Apps Script را وارد کنید:');
+          if (!url) return;
+          url = url.trim();
+          safeStorageSet('glossary_drive_url', url);
+        }
+        const orig = driveLoadBtn.textContent;
+        driveLoadBtn.disabled = true;
+        driveLoadBtn.textContent = '⏳ در حال دریافت...';
+        try {
+          db = await fetchWithTimeout(url, 20000);
+          updateUIState('گوگل درایو');
+          fallbackPanel.classList.remove('open');
+        } catch (e) {
+          alert('خطا در دریافت از گوگل درایو: ' + (e && e.message ? e.message : 'لینک و دسترسی Anyone را بررسی کنید.'));
+          safeStorageRemove('glossary_drive_url');
+        } finally {
+          driveLoadBtn.disabled = false;
+          driveLoadBtn.textContent = orig;
+        }
+      });
+
+      jsonInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
+            db = validateGlossaryData(parsed);
+            updateUIState('فایل محلی');
+            fallbackPanel.classList.remove('open');
+          } catch (err) {
+            alert('فایل JSON معتبر نیست: ' + (err && err.message ? err.message : ''));
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      excelInput.addEventListener('change', async e => {
+        if (typeof XLSX === 'undefined') {
+          alert('کتابخانۀ خواندن فایل اکسل هنوز بارگذاری نشده است. اتصال اینترنت را بررسی کنید و دوباره تلاش نمایید.');
+          return;
+        }
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          const data = await file.arrayBuffer();
+          const workbook = XLSX.read(data);
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+          const bookId = db.books.length;
+          const cleanName = file.name.replace(/\.(xlsx|xls)$/i, '');
+          db.books.push({ id: bookId, title: cleanName, author: '', translator: 'اکسل دستی', pages: {} });
+
+          rows.forEach(row => {
+            let p = '', fa = [], en = [];
+            Object.entries(row).forEach(([k, v]) => {
+              const val = String(v).trim();
+              if (!val) return;
+              if (/صفحه|شماره|page/i.test(k)) {
+                p = val;
+              } else if (/[\u0600-\u06FF]/.test(val)) {
+                fa.push(val);
+              } else if (!/^\d+$/.test(val)) {
+                en.push(val);
+              }
+            });
+            if (fa.length || en.length) {
+              db.entries.push({ b: bookId, p, fa: fa.join(' / '), en: en.join(' / ') });
             }
           });
-          if (fa.length || en.length) {
-            db.entries.push({ b: bookId, p, fa: fa.join(' / '), en: en.join(' / ') });
-          }
+        }
+        updateUIState('همراه با اکسل دستی');
+        fallbackPanel.classList.remove('open');
+        e.target.value = '';
+      });
+
+      function renderResults() {
+        const rawQ = searchInput.value;
+        const q = normalizeText(rawQ);
+        const selectedBook = bookFilter.value;
+        clearSearchBtn.classList.toggle('visible', rawQ.length > 0);
+
+        if (!q && selectedBook === 'all') {
+          currentMatches = [];
+          exportCsvBtn.disabled = true;
+          exportPdfBtn.disabled = true;
+          loadMoreWrap.style.display = 'none';
+          resultsInfo.textContent = '';
+          resultsContainer.innerHTML = '<div class="empty-state">واژه‌ای را برای جست‌وجو وارد کنید یا یک کتاب را از فهرست انتخاب نمایید.<br><small>نکته: با کلیک روی هر واژۀ فارسی یا بیگانه، متن آن کپی می‌شود.</small></div>';
+          return;
+        }
+
+        currentMatches = db.entries.filter(item => {
+          if (selectedBook !== 'all' && String(item.b) !== selectedBook) return false;
+          if (!q) return true;
+          return normalizeText(item.fa).includes(q) || normalizeText(item.en).includes(q);
         });
+
+        const hasMatches = currentMatches.length > 0;
+        exportCsvBtn.disabled = !hasMatches;
+        exportPdfBtn.disabled = !hasMatches;
+
+        if (!hasMatches) {
+          loadMoreWrap.style.display = 'none';
+          resultsInfo.textContent = '۰ نتیجه';
+          resultsContainer.innerHTML = '<div class="empty-state">موردی یافت نشد.</div>';
+          return;
+        }
+
+        const showing = Math.min(visibleLimit, currentMatches.length);
+        resultsInfo.textContent = `نمایش ${showing.toLocaleString('fa-IR')} از ${currentMatches.length.toLocaleString('fa-IR')} نتیجه`;
+
+        const fragment = document.createDocumentFragment();
+        currentMatches.slice(0, visibleLimit).forEach(item => {
+          const book = db.books[item.b] || {};
+          const fileId = book.pages && item.p ? book.pages[item.p] : null;
+
+          const card = document.createElement('div');
+          card.className = 'result-card';
+
+          const docHtml = fileId
+            ? `<button type="button" class="doc-btn" data-file="${escapeHtml(fileId)}" data-title="${escapeHtml((book.title || '') + ' — ص ' + item.p)}">📄 مشاهدۀ صفحه (ص ${escapeHtml(item.p)})</button>`
+            : `<span class="no-doc">صفحه: ${escapeHtml(item.p) || 'نامشخص'}</span>`;
+
+          card.innerHTML = `
+            <div class="terms">
+              <div class="term-row">
+                <span class="term-fa" data-copy="${escapeHtml(item.fa)}" title="کلیک برای کپی">${highlightMatch(item.fa || '—', rawQ)}</span>
+                <span class="term-en" data-copy="${escapeHtml(item.en)}" title="کلیک برای کپی">${highlightMatch(item.en || '—', rawQ)}</span>
+              </div>
+              <div class="meta">
+                <span class="badge">📚 ${escapeHtml(book.title) || 'نامشخص'}</span>
+                ${book.author ? `<span class="badge">✍️ ${escapeHtml(book.author)}</span>` : ''}
+                ${book.translator ? `<span class="badge">🔄 ترجمۀ ${escapeHtml(book.translator)}</span>` : ''}
+              </div>
+            </div>
+            <div>${docHtml}</div>
+          `;
+          fragment.appendChild(card);
+        });
+
+        resultsContainer.innerHTML = '';
+        resultsContainer.appendChild(fragment);
+        loadMoreWrap.style.display = currentMatches.length > visibleLimit ? 'block' : 'none';
       }
-      updateUIState('همراه با اکسل دستی');
-      fallbackPanel.classList.remove('open');
-    });
 
-    // جست‌وجو و رندر نتایج
-    function renderResults() {
-      const rawQ = searchInput.value;
-      const q = normalizeText(rawQ);
-      const selectedBook = bookFilter.value;
-      clearSearchBtn.classList.toggle('visible', rawQ.length > 0);
+      exportCsvBtn.addEventListener('click', () => {
+        if (currentMatches.length === 0) return;
+        const headers = ['واژۀ فارسی', 'معادل بیگانه', 'نام کتاب', 'نویسنده', 'مترجم', 'صفحه', 'لینک مستند'];
+        const csvRows = [headers.join(',')];
+        const escCsv = val => `"${String(val || '').replace(/"/g, '""')}"`;
 
-      if (!q && selectedBook === 'all') {
-        currentMatches = [];
-        exportCsvBtn.disabled = true;
-        exportPdfBtn.disabled = true;
-        loadMoreWrap.style.display = 'none';
-        resultsInfo.textContent = '';
-        resultsContainer.innerHTML = '<div class="empty-state">واژه‌ای را برای جست‌وجو وارد کنید یا یک کتاب را از فهرست انتخاب نمایید.<br><small>نکته: با کلیک روی هر واژۀ فارسی یا بیگانه، متن آن کپی می‌شود.</small></div>';
-        return;
-      }
+        currentMatches.forEach(item => {
+          const book = db.books[item.b] || {};
+          const fileId = book.pages && item.p ? book.pages[item.p] : null;
+          const docUrl = fileId ? `https://drive.google.com/file/d/${fileId}/view` : '';
+          csvRows.push([
+            escCsv(item.fa), escCsv(item.en), escCsv(book.title),
+            escCsv(book.author), escCsv(book.translator), escCsv(item.p), escCsv(docUrl)
+          ].join(','));
+        });
 
-      currentMatches = db.entries.filter(item => {
-        if (selectedBook !== 'all' && String(item.b) !== selectedBook) return false;
-        if (!q) return true;
-        return normalizeText(item.fa).includes(q) || normalizeText(item.en).includes(q);
+        const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `glossary-results-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       });
 
-      const hasMatches = currentMatches.length > 0;
-      exportCsvBtn.disabled = !hasMatches;
-      exportPdfBtn.disabled = !hasMatches;
+      exportPdfBtn.addEventListener('click', () => {
+        if (currentMatches.length === 0) return;
+        const qTitle = searchInput.value.trim();
+        const bookTitle = bookFilter.value !== 'all' ? bookFilter.options[bookFilter.selectedIndex].text : 'همۀ کتاب‌ها';
+        const today = new Date().toLocaleDateString('fa-IR');
 
-      if (!hasMatches) {
-        loadMoreWrap.style.display = 'none';
-        resultsInfo.textContent = '۰ نتیجه';
-        resultsContainer.innerHTML = '<div class="empty-state">موردی یافت نشد.</div>';
-        return;
-      }
+        const rowsHtml = currentMatches.map((item, idx) => {
+          const book = db.books[item.b] || {};
+          const fileId = book.pages && item.p ? book.pages[item.p] : null;
+          const pageCell = fileId
+            ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view" target="_blank">${escapeHtml(item.p)}</a>`
+            : escapeHtml(item.p || '—');
 
-      const showing = Math.min(visibleLimit, currentMatches.length);
-      resultsInfo.textContent = `نمایش ${showing.toLocaleString('fa-IR')} از ${currentMatches.length.toLocaleString('fa-IR')} نتیجه`;
+          return `
+            <tr>
+              <td>${(idx + 1).toLocaleString('fa-IR')}</td>
+              <td><strong>${escapeHtml(item.fa || '—')}</strong></td>
+              <td dir="ltr" style="text-align:left; font-family:system-ui,sans-serif;">${escapeHtml(item.en || '—')}</td>
+              <td>${escapeHtml(book.title || '—')}</td>
+              <td>${escapeHtml(book.translator || '—')}</td>
+              <td>${escapeHtml(book.author || '—')}</td>
+              <td>${pageCell}</td>
+            </tr>
+          `;
+        }).join('');
 
-      const fragment = document.createDocumentFragment();
-      currentMatches.slice(0, visibleLimit).forEach(item => {
-        const book = db.books[item.b] || {};
-        const fileId = book.pages && item.p ? book.pages[item.p] : null;
+        const printWin = window.open('', '_blank');
+        if (!printWin) {
+          alert('لطفاً اجازۀ بازشدن پنجرۀ جدید (Pop-up) را در مرورگر فعال کنید.');
+          return;
+        }
 
-        const card = document.createElement('div');
-        card.className = 'result-card';
-
-        const docHtml = fileId
-          ? `<button type="button" class="doc-btn" data-file="${escapeHtml(fileId)}" data-title="${escapeHtml((book.title || '') + ' — ص ' + item.p)}">📄 مشاهدۀ صفحه (ص ${escapeHtml(item.p)})</button>`
-          : `<span class="no-doc">صفحه: ${escapeHtml(item.p) || 'نامشخص'}</span>`;
-
-        card.innerHTML = `
-          <div class="terms">
-            <div class="term-row">
-              <span class="term-fa" data-copy="${escapeHtml(item.fa)}" title="کلیک برای کپی">${highlightMatch(item.fa || '—', rawQ)}</span>
-              <span class="term-en" data-copy="${escapeHtml(item.en)}" title="کلیک برای کپی">${highlightMatch(item.en || '—', rawQ)}</span>
+        printWin.document.write(`
+          <!DOCTYPE html>
+          <html lang="fa" dir="rtl">
+          <head>
+            <meta charset="UTF-8" />
+            <title>خروجی واژه‌نامۀ تطبیقی مستند</title>
+            <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+            <style>
+              @page { size: A4 landscape; margin: 14mm; }
+              * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+              body { margin: 0; color: #0f172a; font-size: 11px; line-height: 1.6; }
+              .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 14px; }
+              .header h1 { margin: 0; font-size: 16px; color: #1e3a8a; }
+              .meta { font-size: 10.5px; color: #475569; }
+              table { width: 100%; border-collapse: collapse; }
+              th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; vertical-align: top; }
+              th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+              tr:nth-child(even) { background: #f8fafc; }
+              a { color: #1d4ed8; text-decoration: none; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <div>
+                <h1>واژه‌نامۀ تطبیقی مستند</h1>
+                <div class="meta">جست‌وجو: ${escapeHtml(qTitle || '—')} | منبع: ${escapeHtml(bookTitle)}</div>
+              </div>
+              <div class="meta">تعداد نتایج: ${currentMatches.length.toLocaleString('fa-IR')} | تاریخ: ${today}</div>
             </div>
-            <div class="meta">
-              <span class="badge">📚 ${escapeHtml(book.title) || 'نامشخص'}</span>
-              ${book.author ? `<span class="badge">✍️ ${escapeHtml(book.author)}</span>` : ''}
-              ${book.translator ? `<span class="badge">🔄 ترجمۀ ${escapeHtml(book.translator)}</span>` : ''}
-            </div>
-          </div>
-          <div>${docHtml}</div>
-        `;
-        fragment.appendChild(card);
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;">#</th>
+                  <th>واژۀ فارسی</th>
+                  <th>معادل بیگانه</th>
+                  <th>کتاب</th>
+                  <th>مترجم</th>
+                  <th>نویسنده</th>
+                  <th style="width:52px;">صفحه</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            <script>
+              (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+                setTimeout(function () { window.print(); }, 250);
+              });
+            <\/script>
+          </body>
+          </html>
+        `);
+        printWin.document.close();
       });
 
-      resultsContainer.innerHTML = '';
-      resultsContainer.appendChild(fragment);
-      loadMoreWrap.style.display = currentMatches.length > visibleLimit ? 'block' : 'none';
-    }
-
-    // خروجی اکسل (CSV با UTF-8 BOM)
-    exportCsvBtn.addEventListener('click', () => {
-      if (currentMatches.length === 0) return;
-
-      const headers = ['واژۀ فارسی', 'معادل بیگانه', 'نام کتاب', 'نویسنده', 'مترجم', 'صفحه', 'لینک مستند'];
-      const csvRows = [headers.join(',')];
-      const escCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
-
-      currentMatches.forEach(item => {
-        const book = db.books[item.b] || {};
-        const fileId = book.pages && item.p ? book.pages[item.p] : null;
-        const docUrl = fileId ? `https://drive.google.com/file/d/${fileId}/view` : '';
-        csvRows.push([
-          escCsv(item.fa), escCsv(item.en), escCsv(book.title),
-          escCsv(book.author), escCsv(book.translator), escCsv(item.p), escCsv(docUrl)
-        ].join(','));
+      searchInput.addEventListener('input', () => { visibleLimit = 80; renderResults(); });
+      bookFilter.addEventListener('change', () => { visibleLimit = 80; renderResults(); });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchInput.focus();
+        renderResults();
+      });
+      loadMoreBtn.addEventListener('click', () => {
+        visibleLimit += 80;
+        renderResults();
       });
 
-      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `glossary-results-${new Date().toISOString().slice(0,10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    // خروجی PDF استاندارد فارسی
-    exportPdfBtn.addEventListener('click', () => {
-      if (currentMatches.length === 0) return;
-
-      const qTitle = searchInput.value.trim();
-      const bookTitle = bookFilter.value !== 'all' ? bookFilter.options[bookFilter.selectedIndex].text : 'همۀ کتاب‌ها';
-      const today = new Date().toLocaleDateString('fa-IR');
-
-      const rowsHtml = currentMatches.map((item, idx) => {
-        const book = db.books[item.b] || {};
-        const fileId = book.pages && item.p ? book.pages[item.p] : null;
-        const pageCell = fileId
-          ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view" target="_blank">${escapeHtml(item.p)}</a>`
-          : escapeHtml(item.p || '—');
-
-        return `
-          <tr>
-            <td>${(idx + 1).toLocaleString('fa-IR')}</td>
-            <td><strong>${escapeHtml(item.fa || '—')}</strong></td>
-            <td dir="ltr" style="text-align:left; font-family:system-ui,sans-serif;">${escapeHtml(item.en || '—')}</td>
-            <td>${escapeHtml(book.title || '—')}</td>
-            <td>${escapeHtml(book.translator || '—')}</td>
-            <td>${escapeHtml(book.author || '—')}</td>
-            <td>${pageCell}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const printWin = window.open('', '_blank');
-      if (!printWin) {
-        alert('لطفاً اجازۀ بازشدن پنجرۀ جدید (Pop-up) را در مرورگر فعال کنید.');
-        return;
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadInitialData);
+      } else {
+        loadInitialData();
       }
-
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="fa" dir="rtl">
-        <head>
-          <meta charset="UTF-8" />
-          <title>خروجی واژه‌نامۀ تطبیقی مستند</title>
-          <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-          <style>
-            @page { size: A4 landscape; margin: 14mm; }
-            * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
-            body { margin: 0; color: #0f172a; font-size: 11px; line-height: 1.6; }
-            .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 14px; }
-            .header h1 { margin: 0; font-size: 16px; color: #1e3a8a; }
-            .meta { font-size: 10.5px; color: #475569; }
-            table { width: 100%; border-collapse: collapse; }
-            th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; vertical-align: top; }
-            th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
-            tr:nth-child(even) { background: #f8fafc; }
-            a { color: #1d4ed8; text-decoration: none; }
-            @media print { .no-print { display: none; } }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div>
-              <h1>واژه‌نامۀ تطبیقی مستند</h1>
-              <div class="meta">جست‌وجو: ${escapeHtml(qTitle || '—')} | منبع: ${escapeHtml(bookTitle)}</div>
-            </div>
-            <div class="meta">تعداد نتایج: ${currentMatches.length.toLocaleString('fa-IR')} | تاریخ: ${today}</div>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th style="width:36px;">#</th>
-                <th>واژۀ فارسی</th>
-                <th>معادل بیگانه</th>
-                <th>کتاب</th>
-                <th>مترجم</th>
-                <th>نویسنده</th>
-                <th style="width:52px;">صفحه</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          <script>
-            document.fonts.ready.then(() => { setTimeout(() => window.print(), 250); });
-          <\/script>
-        </body>
-        </html>
-      `);
-      printWin.document.close();
-    });
-
-    searchInput.addEventListener('input', () => { visibleLimit = 80; renderResults(); });
-    bookFilter.addEventListener('change', () => { visibleLimit = 80; renderResults(); });
-    clearSearchBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      searchInput.focus();
-      renderResults();
-    });
-    loadMoreBtn.addEventListener('click', () => {
-      visibleLimit += 80;
-      renderResults();
-    });
-
-    window.addEventListener('DOMContentLoaded', loadInitialData);
+    })();
   </script>
 </body>
 </html>
