@@ -492,7 +492,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 3;
+    const APP_VERSION = 4;
     const DRIVE_JSON_URL = "";
     const GITHUB_JSON_URL = "./data.json";
     const RAW_JSON_URL = "https://raw.githubusercontent.com/hv-kop/glossary/main/data.json";
@@ -583,7 +583,6 @@
       db.books.forEach(b => {
         const opt = document.createElement('option');
         opt.value = b.id;
-        // نمایش: اسم کتاب (مترجم — نویسنده)
         const details = [b.translator, b.author].filter(Boolean).join(' — ');
         opt.textContent = details ? `${b.title} (${details})` : b.title;
         bookFilter.appendChild(opt);
@@ -594,14 +593,20 @@
     }
 
     async function fetchDb() {
-      const urls = [GITHUB_JSON_URL, RAW_JSON_URL];
+      const urls = [
+        GITHUB_JSON_URL + '?t=' + Date.now(),
+        GITHUB_JSON_URL,
+        RAW_JSON_URL + '?t=' + Date.now()
+      ];
       let lastErr;
       for (const u of urls) {
         try {
-          const res = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          const res = await fetch(u);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (!Array.isArray(data.books) || !Array.isArray(data.entries)) throw new Error('ساختار فایل نامعتبر است');
+          if (!Array.isArray(data.books) || !Array.isArray(data.entries)) {
+            throw new Error('ساختار فایل نامعتبر است');
+          }
           return data;
         } catch (e) { lastErr = e; }
       }
@@ -609,12 +614,18 @@
     }
 
     async function loadInitialData() {
+      statsEl.textContent = 'در حال بارگذاری واژه‌نامه‌ها...';
       try {
         db = await fetchDb();
+        fallbackPanel.classList.remove('open');
         updateUIState();
-      } catch {
+      } catch (err) {
         statsEl.textContent = 'خطا در بارگذاری خودکار';
-        resultsContainer.innerHTML = '<div class="empty-state">بارگذاری خودکار انجام نشد. صفحه را رفرش کنید یا از دکمۀ <strong>افزودن دستی / جایگزین</strong> در بالای صفحه استفاده نمایید.</div>';
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            بارگذاری خودکار انجام نشد.<br>
+            <button class="btn-sec" style="margin-top:12px;" onclick="loadInitialData()">🔄 تلاش مجدد</button>
+          </div>`;
         fallbackPanel.classList.add('open');
       }
     }
@@ -830,7 +841,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // خروجی PDF استاندارد فارسی (آمادۀ چاپ و ذخیرۀ مستقیم PDF با فونت وزیرمتن)
+    // خروجی PDF استاندارد فارسی
     exportPdfBtn.addEventListener('click', () => {
       if (currentMatches.length === 0) return;
 
